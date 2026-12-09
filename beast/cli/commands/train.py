@@ -52,11 +52,14 @@ def register_parser(subparsers: Any) -> None:
         type=int,
         help='Number of nodes to use (overrides config)',
     )
-    # optional.add_argument(
-    #     '--resume',
-    #     type=Path,
-    #     help='Resume training from checkpoint',
-    # )
+    optional.add_argument(
+        '--resume',
+        metavar='CKPT|last',
+        help=(
+            "Resume training from a checkpoint path, or 'last' for the newest last.ckpt in "
+            '--output; restores model, optimizer, and lr scheduler state'
+        ),
+    )
     optional.add_argument(
         '--overrides',
         nargs='*',
@@ -111,34 +114,19 @@ def handle(args: argparse.Namespace) -> None:
         config['training']['num_nodes'] = args.nodes
         log_step(f"Number of nodes overridden to: {args.nodes}", level='info', logger=_logger)
 
-    # Check for unsupported --checkpoint argument
-    if hasattr(args, 'checkpoint') and args.checkpoint:
-        log_step(
-            f"WARNING: --checkpoint argument provided but not supported: {args.checkpoint}",
-            level='info',
-            logger=_logger,
-        )
-        log_step(
-            "Checkpoint resuming is not currently implemented in the CLI",
-            level='info',
-            logger=_logger,
-        )
-
     # Initialize model
     log_step("Initializing model from config", level='info', logger=_logger)
     from beast.api.model import Model
     model = Model.from_config(config)
     log_step("Model initialized", level='info', logger=_logger)
 
-    # if args.resume:
-    #     train_kwargs['resume_from_checkpoint'] = args.resume
     log_step(f'Training {type(model.model)} model', level='info', logger=_logger)
     log_step(f'Data directory: {args.data}', level='info', logger=_logger)
     log_step(f'Output directory: {args.output}', level='info', logger=_logger)
 
     # Run training
     log_step("About to call model.train()", level='info', logger=_logger)
-    model.train(output_dir=args.output)
+    model.train(output_dir=args.output, resume=args.resume)
     log_step("model.train() completed", level='info', logger=_logger)
     log_step(f'Training complete. Model saved to {args.output}', level='info', logger=_logger)
 

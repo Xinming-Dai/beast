@@ -126,7 +126,8 @@ class Model:
         log_step(f'Loaded a {type(model)} model')
 
         # Load best weights
-        checkpoint_path = list(model_dir.rglob('*best.ckpt'))[0]
+        # several logger versions may hold a best checkpoint; take the most recently written
+        checkpoint_path = max(model_dir.rglob('*best.ckpt'), key=lambda path: path.stat().st_mtime)
         state_dict = torch.load(checkpoint_path, map_location='cpu')
         model.load_state_dict(state_dict['state_dict'])
         log_step(f'Loaded model weights from {checkpoint_path}')
@@ -157,12 +158,18 @@ class Model:
 
         return cls(model, config, model_dir=None)
 
-    def train(self, output_dir: str | Path = 'runs/default') -> None:
+    def train(
+        self,
+        output_dir: str | Path = 'runs/default',
+        resume: str | Path | None = None,
+    ) -> None:
         """Train the model using PyTorch Lightning.
 
         Parameters
         ----------
         output_dir: Directory to save checkpoints
+        resume: checkpoint path to resume training from, or 'last' for the newest ``last.ckpt``
+            in ``output_dir``; None starts a fresh run
 
         """
         self.model_dir = Path(output_dir)
@@ -172,7 +179,7 @@ class Model:
         with chdir(self.model_dir):
             datamodule = build_datamodule(self.config)
             self.model = train_fn(
-                self.config, self.model, datamodule, output_dir=self.model_dir,
+                self.config, self.model, datamodule, output_dir=self.model_dir, resume=resume,
             )
 
     def predict_images(

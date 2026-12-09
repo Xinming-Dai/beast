@@ -44,6 +44,14 @@ class BaseTrainingConfig(BaseModel):
     train_frames: int | float | None = None
     # also save a checkpoint every n epochs, in addition to the best-val checkpoint
     ckpt_every_n_epochs: int | None = None
+    # overwrite a single rolling ``last.ckpt`` (full training state) every n epochs, used to
+    # resume interrupted runs; None disables
+    last_ckpt_every_n_epochs: int | None = 5
+    # log to Weights & Biases in addition to TensorBoard
+    use_wandb: bool = False
+    wandb_project: str = 'beast'
+    # wandb run name; None lets wandb generate one
+    wandb_run_name: str | None = None
     # save validation visualizations every n epochs
     viz_every_n_epochs: int | None = None
     viz_num_frames: int = 108

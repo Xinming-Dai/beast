@@ -45,6 +45,7 @@ dependencies = [
     "toml",
     "torchvision",
     "tqdm",
+    "wandb",
     # upper bound: newer releases restructure ViTMAE (see docs/roadmap.md)
     "transformers<5.9",
     "typing_extensions",

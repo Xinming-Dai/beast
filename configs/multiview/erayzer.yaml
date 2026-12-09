@@ -87,6 +87,13 @@ training:
   # also save a checkpoint every this many epochs, in addition to the best-val checkpoint;
   # null saves only the best-val checkpoint
   ckpt_every_n_epochs: null
+  # overwrite a single rolling last.ckpt (full training state) every this many epochs; resume an
+  # interrupted run with `beast train --resume last`; null disables
+  last_ckpt_every_n_epochs: 5
+  # log to Weights & Biases in addition to TensorBoard
+  use_wandb: false
+  wandb_project: beast
+  wandb_run_name: null  # null lets wandb generate a name
   # save render sheets, camera plots and point clouds of validation scenes to
   # <output_dir>/val_images every this many epochs; null disables
   viz_every_n_epochs: null
